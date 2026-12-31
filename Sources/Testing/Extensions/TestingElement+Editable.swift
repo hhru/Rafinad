@@ -310,9 +310,14 @@ extension XCUIElement {
     }
 
     fileprivate var contentText: String? {
-        contentSnapshot?
-            .value
-            .flatMap { $0 as? String }
+        guard let text = contentSnapshot?.value as? String else {
+            return nil
+        }
+
+        // В снэпшоте текст обрезается до 512 символов, целиком его отдаёт только сам элемент
+        return text.utf16.count < 512
+            ? text
+            : content?.value as? String
     }
 
     fileprivate var contentPlaceholder: String? {
