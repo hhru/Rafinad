@@ -264,17 +264,19 @@ extension TestingElement where Accessibility: EditableAccessibility {
 
 extension XCUIElement {
 
-    private var content: XCUIElement? {
-        guard exists else {
-            return nil
-        }
-
-        let contentTypes: [XCUIElement.ElementType] = [
+    private var contentTypes: [XCUIElement.ElementType] {
+        [
             .textField,
             .textView,
             .secureTextField,
             .searchField
         ]
+    }
+
+    private var content: XCUIElement? {
+        guard exists else {
+            return nil
+        }
 
         if contentTypes.contains(elementType) {
             return self
@@ -293,14 +295,28 @@ extension XCUIElement {
         return child.exists ? child : nil
     }
 
+    private var contentSnapshot: XCUIElementSnapshot? {
+        guard exists, let snapshot = try? self.snapshot() else {
+            return nil
+        }
+
+        if contentTypes.contains(snapshot.elementType) {
+            return snapshot
+        }
+
+        return snapshot
+            .children
+            .first { contentTypes.contains($0.elementType) }
+    }
+
     fileprivate var contentText: String? {
-        content?
+        contentSnapshot?
             .value
             .flatMap { $0 as? String }
     }
 
     fileprivate var contentPlaceholder: String? {
-        content.map { $0.placeholderValue ?? "" }
+        contentSnapshot.map { $0.placeholderValue ?? "" }
     }
 
     fileprivate var isContentFocused: Bool? {

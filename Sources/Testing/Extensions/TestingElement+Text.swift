@@ -72,23 +72,21 @@ extension TestingElement where Accessibility: TextAccessibility {
 
 extension XCUIElement {
 
-    private var content: XCUIElement? {
-        guard exists else {
+    private var contentSnapshot: XCUIElementSnapshot? {
+        guard exists, let snapshot = try? self.snapshot() else {
             return nil
         }
 
-        if elementType == .staticText {
-            return self
+        if snapshot.elementType == .staticText {
+            return snapshot
         }
 
-        let child = children(matching: .staticText).firstMatch
-
-        return child.exists
-            ? child
-            : nil
+        return snapshot
+            .children
+            .first { $0.elementType == .staticText }
     }
 
     fileprivate var contentText: String? {
-        content?.label
+        contentSnapshot?.label
     }
 }

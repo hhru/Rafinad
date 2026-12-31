@@ -72,23 +72,21 @@ extension TestingElement where Accessibility: ImageAccessibility {
 
 extension XCUIElement {
 
-    private var content: XCUIElement? {
-        guard exists else {
+    private var contentSnapshot: XCUIElementSnapshot? {
+        guard exists, let snapshot = try? self.snapshot() else {
             return nil
         }
 
-        if elementType == .image {
-            return self
+        if snapshot.elementType == .image {
+            return snapshot
         }
 
-        let child = children(matching: .image).firstMatch
-
-        return child.exists
-            ? child
-            : nil
+        return snapshot
+            .children
+            .first { $0.elementType == .image }
     }
 
     fileprivate var contentLabel: String? {
-        content?.label
+        contentSnapshot?.label
     }
 }
